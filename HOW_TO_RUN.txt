@@ -1,5 +1,12 @@
+WARDFLOW WEB APP (recommended)
+    pip install -r requirements.txt
+    python app.py
+    Then open http://127.0.0.1:8600
+
+The steps below run the earlier Streamlit dashboard.
+
 =============================================================
-HOW TO RUN THE MEDICORE BED MANAGEMENT DASHBOARD
+HOW TO RUN THE WARDFLOW BED MANAGEMENT DASHBOARD
 =============================================================
 
 STEP 1 — Make sure all these files are in the SAME folder:

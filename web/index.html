@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WardFlow · Bed management</title>
+  <link rel="stylesheet" href="/web/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="side">
+      <div class="brand"><span class="logo" aria-hidden="true">+</span> WardFlow</div>
+      <nav aria-label="Main">
+        <a href="#/overview" data-nav="overview">Overview</a>
+        <a href="#/admit" data-nav="admit">New admission</a>
+        <a href="#/patients" data-nav="patients">Patients <span class="count" id="count-patients"></span></a>
+        <a href="#/beds" data-nav="beds">Bed board <span class="count" id="count-beds"></span></a>
+        <a href="#/discharges" data-nav="discharges">Discharges <span class="count" id="count-discharges"></span></a>
+      </nav>
+    </aside>
+    <div class="body">
+      <header class="top">
+        <div class="date">Hospital date <strong id="today">…</strong></div>
+        <div class="top-actions">
+          <button type="button" class="btn ghost" data-action="theme" id="theme">Dark mode</button>
+          <a class="btn primary" href="#/admit">Admit patient</a>
+        </div>
+      </header>
+      <main id="main" tabindex="-1"><p class="muted">Loading…</p></main>
+    </div>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="tip" role="tooltip" hidden></div>
+  <script src="/web/app.js"></script>
+</body>
+</html>

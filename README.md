@@ -1,10 +1,37 @@
-# MediCore BMS — Hospital Bed Management with LOS Prediction
+# WardFlow — Hospital Bed Management with LOS Prediction
 
 A Streamlit dashboard that predicts a new patient's **Length of Stay (LOS)** with
 machine-learning models and uses it to manage hospital beds: live bed map per
 department, discharge forecast, and occupancy analytics.
 
-## Features
+## Web app (recommended)
+
+```bash
+pip install -r requirements.txt
+python app.py
+```
+
+Opens at http://127.0.0.1:8600. It follows one patient journey:
+
+1. **Register and assess**: patient details, then vitals and condition.
+2. **Estimate and place**: predicted length of stay, department suggested from
+   the diagnosis, pick a free bed, or join the waiting list if none suits.
+3. **In care**: notes, reassessment (re-estimates the stay), bed transfer.
+4. **Discharge planning**: a seven-item checklist. The patient is "ready" only
+   when every item is done.
+5. **Discharge**: destination and note. Leaving against medical advice or death
+   skips the checklist but needs a note.
+6. **Bed turnaround**: the bed is cleaned, marked clean, and is free again.
+
+Data is stored in `hospital_state.json` (seeded on first run with the patients in
+hospital on 17 Feb 2023). Delete it to start over. The app has no login, so it
+listens on this computer only; do not put real patient data in it.
+
+Code: `app.py` (web API), `hospital.py` (flow rules), `web/` (interface).
+
+The earlier Streamlit dashboard below still works and keeps its own data.
+
+## Features (Streamlit dashboard)
 
 - **LOS prediction** from 27 admission-time inputs (demographics, clinical
   status, vitals, surgery, history) with 5 models: Linear/Ridge Regression,

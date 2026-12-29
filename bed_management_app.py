@@ -1,6 +1,6 @@
 """
 =============================================================
-MEDICORE — BED MANAGEMENT SYSTEM
+WARDFLOW — BED MANAGEMENT SYSTEM
 Streamlit Dashboard
 =============================================================
 HOW TO RUN:
@@ -34,7 +34,7 @@ def _path(name):
 
 # ── PAGE CONFIG ───────────────────────────────────────────────
 st.set_page_config(
-    page_title="MediCore BMS",
+    page_title="WardFlow",
     page_icon="🏥",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -209,7 +209,7 @@ def dept_occupancy(dept):
 # SIDEBAR
 # ═════════════════════════════════════════════════════════════
 with st.sidebar:
-    st.markdown("## 🏥 MediCore BMS")
+    st.markdown("## 🏥 WardFlow")
     st.caption("Bed Management System · ML-Powered")
     st.divider()
 
@@ -314,7 +314,7 @@ st.markdown(f"""
   <div style="display:flex;align-items:center;gap:14px;">
     <span style="font-size:32px">🏥</span>
     <div>
-      <div style="font-size:20px;font-weight:900">MediCore BMS</div>
+      <div style="font-size:20px;font-weight:900">WardFlow</div>
       <div style="font-size:11px;color:#4a6080;letter-spacing:2px;text-transform:uppercase">Bed Management System · ML-Powered LOS Prediction</div>
     </div>
   </div>
@@ -573,4 +573,4 @@ if st.session_state.pred_patients:
         st.rerun()
 
 st.divider()
-st.markdown('<div style="text-align:center;color:#1a2e45;font-size:11px">MediCore BMS · ML-Powered Bed Management · Hospital LOS Prediction System</div>', unsafe_allow_html=True)
+st.markdown('<div style="text-align:center;color:#1a2e45;font-size:11px">WardFlow · ML-Powered Bed Management · Hospital LOS Prediction System</div>', unsafe_allow_html=True)

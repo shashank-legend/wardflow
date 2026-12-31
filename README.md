@@ -2,6 +2,11 @@
 
 # WardFlow — Hospital Bed Management with LOS Prediction
 
+**Live demo: https://wardflow-m4ni.onrender.com**
+
+A public demo with made-up data, so do not enter real patient information. It
+runs on a free plan and can take about a minute to wake up.
+
 WardFlow takes a patient from admission to discharge and predicts their
 **Length of Stay (LOS)** with machine-learning models. All patient data in this
 repository is synthetic.

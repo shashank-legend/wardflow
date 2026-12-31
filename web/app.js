@@ -92,6 +92,7 @@ function overview() {
   const beds = totalBeds(), inpatients = active();
   const free = beds - inpatients.length - state.cleaning.length;
   const due = inpatients.filter(p => daysLeft(p) <= 0).sort((a, b) => daysLeft(a) - daysLeft(b));
+  const waiting = waitingList();
   const forecast = Array.from({ length: 7 }, (_, i) => {
     const day = new Date(state.today + 'T00:00:00Z');
     day.setUTCDate(day.getUTCDate() + i + 1);
@@ -101,46 +102,59 @@ function overview() {
   const wards = meta.departments.map(d => ({ name: d.name, total: d.beds.length, used: inpatients.filter(p => p.department === d.name).length }))
     .sort((a, b) => b.used / b.total - a.used / a.total);
   const flow = [
-    ['#/patients', 'waiting', inStage('waiting').length, '1 · Waiting for bed'],
-    ['#/patients', 'admitted', inStage('admitted').length, '2 · In care'],
-    ['#/discharges', '', inStage('planning').length, '3 · Discharge planning'],
-    ['#/discharges', '', inStage('ready').length, '4 · Ready to discharge'],
-    ['#/beds', '', state.cleaning.length, '5 · Beds to clean'],
+    ['#/patients', 'waiting', waiting.length, 'Waiting for bed'],
+    ['#/patients', 'admitted', inStage('admitted').length, 'In care'],
+    ['#/discharges', '', inStage('planning').length, 'Discharge planning'],
+    ['#/discharges', '', inStage('ready').length, 'Ready to discharge'],
+    ['#/beds', '', state.cleaning.length, 'Beds to clean'],
   ];
+  const row = (p, sub, extra, action) => html`<li><div class="who">${patientLink(p)}<div class="small muted">${sub}</div></div>
+    <div class="row nowrap">${extra}<a class="btn sm" href="#/patients/${p.id}">${action}</a></div></li>`;
+  const ward = w => html`<div class="dept-row"><span>${w.name}</span><div class="meter" data-tip="${Math.round(w.used / w.total * 100)}% occupied"><i style="width:${w.used / w.total * 100}%"></i></div><span class="num">${w.used}/${w.total}</span></div>`;
 
   return html`
     ${head('Overview', 'Where every patient is, and what needs doing next.')}
-    <ul class="flow" aria-label="Patient flow">
+    <ol class="flow" aria-label="Patient flow">
       ${flow.map(([href, stage, n, label]) => html`<li><a href="${href}" data-stage="${stage}"><b class="num">${n}</b><span>${label}</span></a></li>`)}
-    </ul>
-    <div class="kpis">
-      ${[['Beds free', free], ['Occupancy', Math.round(inpatients.length / beds * 100) + '%'], ['Severe cases', inpatients.filter(p => p.inputs.severity === 3).length], ['Due or overdue', due.length]]
-        .map(([l, v]) => html`<div class="card kpi"><div class="label">${l}</div><div class="value">${v}</div></div>`)}
-    </div>
-    <div class="grid2">
-      <section class="card"><h2>Waiting for a bed</h2>
-        ${waitingList().length ? html`<ul class="list">${waitingList().slice(0, 6).map(p => html`<li>
-            <div>${patientLink(p)}<div class="small muted">${p.department} · ${p.inputs.admission_type}</div></div>
-            <div class="row">${severityBadge(p)}<a class="btn sm" href="#/patients/${p.id}">Assign bed</a></div></li>`)}</ul>`
-          : empty('Nobody is waiting.')}
-      </section>
-      <section class="card"><h2>Due for discharge</h2>
-        ${due.length ? html`<ul class="list">${due.slice(0, 6).map(p => html`<li>
-            <div>${patientLink(p)}<div class="small muted">${p.department} · bed ${p.bed}</div></div>
-            <div class="row">${dueBadge(p)}<a class="btn sm" href="#/patients/${p.id}">Plan</a></div></li>`)}</ul>
-            ${due.length > 6 ? html`<p class="small"><a href="#/discharges">View all ${due.length}</a></p>` : ''}`
-          : empty('No discharges are due.')}
-      </section>
-      <section class="card"><h2>Patients in hospital, last 14 days</h2>
-        ${columnChart(state.trend.map(t => ({ name: short(t.date), tick: short(t.date), value: t.patients })), 'Patients in hospital over the last 14 days', 'patients')}
-      </section>
-      <section class="card"><h2>Expected discharges, next 7 days</h2>
-        ${columnChart(forecast, 'Expected discharges over the next 7 days', 'discharges')}
-      </section>
-    </div>
-    <section class="card" style="margin-top:16px"><h2>Bed use by department</h2>
-      ${wards.map(w => html`<div class="dept-row"><span>${w.name}</span><div class="meter" data-tip="${Math.round(w.used / w.total * 100)}% occupied"><i style="width:${w.used / w.total * 100}%"></i></div><span class="num">${w.used}/${w.total}</span></div>`)}
-    </section>`;
+    </ol>
+    <div class="split wide">
+      <div class="stack">
+        <div class="grid2">
+          <section class="card"><div class="card-head"><h2>Due for discharge</h2>${due.length ? badge(String(due.length), 'warn') : ''}</div>
+            ${due.length ? html`<ul class="list">${due.slice(0, 5).map(p => row(p, `${p.department} · ${p.bed}`, dueBadge(p), 'Plan'))}</ul>
+              ${due.length > 5 ? html`<p class="small card-foot"><a href="#/discharges">View all discharges</a></p>` : ''}`
+              : empty('No discharges are due.')}
+          </section>
+          <section class="card"><div class="card-head"><h2>Waiting for a bed</h2>${waiting.length ? badge(String(waiting.length), 'warn') : ''}</div>
+            ${waiting.length ? html`<ul class="list">${waiting.slice(0, 5).map(p => row(p, `${p.department} · ${p.inputs.admission_type}`, severityBadge(p), 'Assign'))}</ul>`
+              : empty('Nobody is waiting.', html`<a class="btn sm" href="#/admit">Admit a patient</a>`)}
+          </section>
+        </div>
+        <div class="grid2">
+          <section class="card"><h2>Patients in hospital, last 14 days</h2>
+            ${columnChart(state.trend.map(t => ({ name: short(t.date), tick: short(t.date), value: t.patients })), 'Patients in hospital over the last 14 days', 'patients')}
+          </section>
+          <section class="card"><h2>Expected discharges, next 7 days</h2>
+            ${columnChart(forecast, 'Expected discharges over the next 7 days', 'discharges')}
+          </section>
+        </div>
+      </div>
+      <div class="stack">
+        <section class="card"><h2>Bed capacity</h2>
+          <div class="hero"><b class="num">${free}</b><span>of ${beds} beds free</span></div>
+          <div class="meter" data-tip="${Math.round(inpatients.length / beds * 100)}% occupied"><i style="width:${inpatients.length / beds * 100}%"></i></div>
+          <dl class="stats">
+            <div><dt>Occupancy</dt><dd>${Math.round(inpatients.length / beds * 100)}%</dd></div>
+            <div><dt>Severe cases</dt><dd>${inpatients.filter(p => p.inputs.severity === 3).length}</dd></div>
+            <div><dt>Due or overdue</dt><dd>${due.length}</dd></div>
+          </dl>
+        </section>
+        <section class="card"><h2>Busiest departments</h2>
+          ${wards.slice(0, 7).map(ward)}
+          <details><summary>Show all departments</summary>${wards.slice(7).map(ward)}</details>
+        </section>
+      </div>
+    </div>`;
 }
 
 /* ── Admission wizard: Patient → Assessment → Bed → Confirm ───── */
@@ -251,12 +265,25 @@ function stepReview() {
   </dl>`;
 }
 
+function summaryPanel() {
+  const i = draft.inputs, e = draft.estimate;
+  const line = (k, v) => html`<div><dt>${k}</dt><dd class="${v ? '' : 'muted'}">${v || 'Not yet'}</dd></div>`;
+  return html`<h2>Admission summary</h2>
+    ${e && draft.step >= 2 ? html`<div class="hero"><b class="num">${e.los}</b><span>day${e.los === 1 ? '' : 's'} expected · leaves ${short(e.discharge_date)}</span></div>` : ''}
+    <dl class="lines">
+      ${line('Name', draft.name.trim())}${line('Age', i.age)}${line('Gender', i.gender)}
+      ${line('Admission', i.admission_type)}${line('Diagnosis', draft.diagnosis)}
+      ${line('Severity', draft.step >= 1 ? ['', 'Mild', 'Moderate', 'Severe'][i.severity] : '')}
+      ${line('Department', draft.department)}${line('Bed', draft.bed)}
+    </dl>`;
+}
+
 function admit() {
   const s = draft.step;
   const nextLabel = ['Continue to assessment', 'Estimate stay', 'Review', draft.bed ? `Admit to bed ${draft.bed}` : 'Add to waiting list'][s];
   return html`${head('New admission', 'Register, assess, estimate the stay, then place the patient.')}
     <ol class="steps">${STEPS.map((t, i) => html`<li class="${i < s ? 'done' : ''}" ${i === s ? html`aria-current="step"` : ''}>${i + 1}. ${t}</li>`)}</ol>
-    <form class="card" id="wizard" novalidate>
+    <div class="split wide"><form class="card" id="wizard" novalidate>
       ${[stepPatient, stepAssessment, stepBed, stepReview][s]()}
       <div class="form-foot">
         <div class="row">${s ? html`<button type="button" class="btn" data-action="back">Back</button>` : ''}<button type="button" class="btn ghost" data-action="reset">Clear form</button></div>
@@ -265,7 +292,7 @@ function admit() {
           <button type="submit" class="btn primary">${nextLabel}</button>
         </div>
       </div>
-    </form>`;
+    </form><aside class="card sticky" id="summary">${summaryPanel()}</aside></div>`;
 }
 
 function readForm(form, target) {
@@ -385,9 +412,10 @@ function nextStep(p) {
     <h2>${p.stage === 'ready' ? 'Next: discharge the patient' : 'Discharge checklist'}</h2>
     <p class="small muted">${done} of ${total} complete${p.stage === 'ready' ? '.' : '. All items are needed before discharge.'}</p>
     <div class="meter" style="margin-bottom:12px"><i style="width:${done / total * 100}%"></i></div>
-    <div class="checks">${meta.checklist.map(c => html`<label class="check">
-      <input type="checkbox" data-action="check" data-id="${p.id}" data-item="${c.key}" ${p.checklist[c.key] ? 'checked' : ''}>
-      <span>${c.label}<small>${c.group}</small></span></label>`)}</div>
+    ${[...new Set(meta.checklist.map(c => c.group))].map(group => html`<h3 class="group">${group}</h3>
+      <div class="checks one">${meta.checklist.filter(c => c.group === group).map(c => html`<label class="check">
+        <input type="checkbox" data-action="check" data-id="${p.id}" data-item="${c.key}" ${p.checklist[c.key] ? 'checked' : ''}>
+        <span>${c.label}</span></label>`)}</div>`)}
     <div class="form-foot"><span></span><button type="button" class="btn ${p.stage === 'ready' ? 'primary' : ''}" data-action="discharge" data-id="${p.id}">Discharge…</button></div>
   </section>`;
 }
@@ -405,20 +433,26 @@ function patient(id) {
   return html`<p class="small"><a href="#/patients">← All patients</a></p>
     ${head(p.name, `${p.id} · ${i.age} years · ${i.gender} · ${p.diagnosis}`, actions)}
     <ol class="steps" aria-label="Patient journey">${JOURNEY.map((t, n) => html`<li class="${n < at && p.stage !== 'cancelled' ? 'done' : ''}" ${n === at ? html`aria-current="step"` : ''}>${t}</li>`)}</ol>
-    <div class="split">
+    <div class="row status">${stageBadge(p)}${severityBadge(p)}${i.infection ? badge('Infection', 'warn') : ''}${dueBadge(p)}</div>
+    <div class="split even">
       <div class="stack">
-        <section class="card"><div class="row" style="margin-bottom:16px">${stageBadge(p)}${severityBadge(p)}${i.infection ? badge('Infection', 'warn') : ''}${dueBadge(p)}</div>
-          <dl class="facts">
-            ${fact('Department', p.department)}${fact('Bed', p.bed || 'Not assigned')}${fact('Admitted', fmt(p.admitted_on))}
-            ${fact('Estimated stay', nDays(p.predicted_los))}${fact('Expected discharge', fmt(p.expected_discharge))}${fact('Admission type', i.admission_type)}
-            ${fact('Blood pressure', `${i.sbp}/${i.dbp}`)}${fact('Temperature', `${i.temp} °C`)}${fact('Glucose', `${i.glucose} mg/dL`)}
-            ${fact('BMI', i.bmi)}${fact('Medications', i.n_meds)}${fact('Surgery', i.surgery ? `Yes, ${i.surg_dur} min` : 'No')}
-          </dl></section>
         ${nextStep(p)}
+        <section class="card"><h2>Timeline</h2>
+          <ol class="timeline">${[...p.events].reverse().map(e => html`<li><time>${fmt(e.date)}${e.time ? ' · ' + e.time : ''}</time>${e.text}</li>`)}</ol>
+        </section>
       </div>
-      <section class="card"><h2>Timeline</h2>
-        <ol class="timeline">${[...p.events].reverse().map(e => html`<li><time>${fmt(e.date)}${e.time ? ' · ' + e.time : ''}</time>${e.text}</li>`)}</ol>
-      </section>
+      <div class="stack">
+        <section class="card"><h2>Stay</h2><dl class="facts">
+          ${fact('Department', p.department)}${fact('Bed', p.bed || 'Not assigned')}
+          ${fact('Admitted', fmt(p.admitted_on))}${fact('Expected discharge', fmt(p.expected_discharge))}
+          ${fact('Estimated stay', nDays(p.predicted_los))}${fact('Admission type', i.admission_type)}
+        </dl></section>
+        <section class="card"><h2>Clinical</h2><dl class="facts">
+          ${fact('Blood pressure', `${i.sbp}/${i.dbp}`)}${fact('Temperature', `${i.temp} °C`)}
+          ${fact('Glucose', `${i.glucose} mg/dL`)}${fact('BMI', i.bmi)}
+          ${fact('Medications', i.n_meds)}${fact('Surgery', i.surgery ? `Yes, ${i.surg_dur} min` : 'No')}
+        </dl></section>
+      </div>
     </div>`;
 }
 
@@ -436,7 +470,7 @@ function beds() {
   return html`${head('Bed board', 'Select an occupied bed to open the patient, or a bed being cleaned to release it.',
       select('ward', filters.ward, [['all', 'All departments'], ...meta.departments.map(d => d.name)], ''))}
     <div class="row" style="margin-bottom:16px">${badge('Occupied', 'info')}${badge('Ready to leave', 'good')}${badge('Overdue', 'warn')}${badge('Severe', 'bad')}${badge('Free: dashed')}${badge('Cleaning: striped')}</div>
-    <div class="stack">${shown.map(d => html`<section class="card">
+    <div class="wards ${shown.length === 1 ? 'single' : ''}">${shown.map(d => html`<section class="card">
       <div class="ward-head"><h2>${d.name}</h2><span class="small muted">${freeBeds(d.name).length} of ${d.beds.length} free</span></div>
       <div class="beds">${d.beds.map(tile)}</div></section>`)}</div>`;
 }
@@ -631,6 +665,7 @@ document.addEventListener('input', event => {
     $('#results').innerHTML = String(patientTable());
   } else if (event.target.closest('#wizard')) {
     readForm($('#wizard'), draft);
+    $('#summary').innerHTML = String(summaryPanel());
   }
 });
 

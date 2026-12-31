@@ -4,7 +4,7 @@ los_model.py
 Loading the trained model bundle and turning a new patient's raw
 admission details into a Length-of-Stay (LOS) prediction.
 
-Kept separate from the Streamlit app so it can be unit-tested and
+Kept separate from the web app so it can be unit-tested and
 reused (e.g. from a notebook or an API).
 """
 import os

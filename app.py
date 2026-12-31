@@ -14,6 +14,7 @@ WEB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web')
 
 def create_app(hospital=None):
     app = Flask(__name__, static_folder=None)
+    app.config['MAX_CONTENT_LENGTH'] = 64 * 1024
     hospital = hospital or Hospital()
 
     def body():
@@ -38,7 +39,8 @@ def create_app(hospital=None):
 
     @app.get('/api/meta')
     def meta():
-        return jsonify(hospital.meta())
+        return jsonify(dict(hospital.meta(),
+                            demo=bool(os.environ.get('DEMO_NOTICE'))))
 
     @app.get('/api/state')
     def state():

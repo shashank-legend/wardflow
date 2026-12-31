@@ -10,6 +10,7 @@ The patient journey and bed management rules, independent of any web framework.
 `planning` and `ready` are derived from the discharge checklist, so a patient can
 never be "ready" with an item outstanding.
 """
+import copy
 import json
 import os
 import threading
@@ -440,8 +441,10 @@ class Hospital:
 
     def snapshot(self):
         with self.lock:
-            return {'today': iso(self.today), 'patients': self.state['patients'],
-                    'cleaning': self.state['cleaning'], 'trend': self.trend()}
+            # A copy, so another request cannot change it while it is sent.
+            return {'today': iso(self.today),
+                    'patients': copy.deepcopy(self.state['patients']),
+                    'cleaning': list(self.state['cleaning']), 'trend': self.trend()}
 
     def meta(self):
         return {

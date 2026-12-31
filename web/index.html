@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WardFlow · Bed management</title>
+  <link rel="icon" type="image/svg+xml" href="/web/logo.svg">
   <link rel="stylesheet" href="/web/styles.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <div class="shell">
     <aside class="side">
-      <div class="brand"><span class="logo" aria-hidden="true">+</span> WardFlow</div>
+      <div class="brand"><img class="logo" src="/web/logo.svg" alt="" width="32" height="32"> WardFlow</div>
       <nav aria-label="Main">
         <a href="#/overview" data-nav="overview"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/></svg><span class="label">Overview</span></a>
         <a href="#/admit" data-nav="admit"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-6 7-6s7 2 7 6M19 7v6M16 10h6"/></svg><span class="label">New admission</span></a>
@@ -27,6 +28,7 @@
           <a class="btn primary" href="#/admit">Admit patient</a>
         </div>
       </header>
+      <p class="notice" id="notice" hidden>Public demo with shared, made-up data. Do not enter real patient information. Changes are reset regularly.</p>
       <main id="main" tabindex="-1"><p class="muted">Loading…</p></main>
     </div>
   </div>

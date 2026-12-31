@@ -1,3 +1,5 @@
+<p align="center"><img src="web/logo.svg" width="96" alt="WardFlow logo"></p>
+
 # WardFlow — Hospital Bed Management with LOS Prediction
 
 WardFlow takes a patient from admission to discharge and predicts their
@@ -28,6 +30,14 @@ hospital on 17 Feb 2023). Delete it to start over. The app has no login, so it
 listens on this computer only; do not put real patient data in it.
 
 Code: `app.py` (web API), `wardflow/hospital.py` (flow rules), `web/` (interface).
+
+## Hosting on Render (free)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/shashank-legend/wardflow)
+
+`render.yaml` holds the settings. On the free plan the app sleeps after 15
+minutes without visitors, takes about a minute to wake, and its saved data
+resets. The app has no login, so treat a hosted copy as a public demo.
 
 ## Prediction
 

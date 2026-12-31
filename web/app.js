@@ -707,6 +707,7 @@ addEventListener('hashchange', () => { dialog.close(); render(true); main.focus(
 (async () => {
   try {
     [meta, state] = await Promise.all([api('/api/meta'), api('/api/state')]);
+    $('#notice').hidden = !meta.demo;
     render();
   } catch (error) {
     main.textContent = `Could not load the app: ${error.message}`;

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="WardFlow">
+  <title>WardFlow</title>
+  <rect width="64" height="64" rx="16" fill="#1d5fd1"/>
+  <!-- a hospital bed whose blanket is a wave: ward + flow -->
+  <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 17v31"/>
+    <path d="M13 39c6-8 12-8 19 0s13 8 19 0v9"/>
+  </g>
+  <circle cx="25" cy="24" r="6" fill="#fff"/>
+</svg>

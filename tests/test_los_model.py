@@ -13,7 +13,7 @@ import pytest
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 sys.path.insert(0, ROOT)
 
-from los_model import (load_bundle, build_feature_row, predict_los,  # noqa: E402
+from wardflow.los_model import (load_bundle, build_feature_row, predict_los,  # noqa: E402
                        los_category, MIN_LOS, MAX_LOS)
 
 HOUR_MAP = {'09:00-12:00': 0, '12:00-15:00': 1, '15:00-18:00': 2, '18:00-21:00': 3}
@@ -26,12 +26,12 @@ def bundle():
 
 @pytest.fixture(scope='module')
 def raw_df():
-    return pd.read_csv(os.path.join(ROOT, 'synthetic_hospital_data.csv'))
+    return pd.read_csv(os.path.join(ROOT, 'data', 'synthetic_hospital_data.csv'))
 
 
 @pytest.fixture(scope='module')
 def preprocessed():
-    return pd.read_csv(os.path.join(ROOT, 'preprocessed_full.csv'))
+    return pd.read_csv(os.path.join(ROOT, 'data', 'processed', 'preprocessed_full.csv'))
 
 
 def inp_from_raw(r):

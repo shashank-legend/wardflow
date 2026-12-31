@@ -38,8 +38,10 @@ print("=" * 60)
 # LOAD DATA
 # ─────────────────────────────────────────────────────────────
 import os
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-df = pd.read_csv(os.path.join(SCRIPT_DIR, 'synthetic_hospital_data.csv'))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT_DIR = os.path.join(ROOT, 'data', 'processed')
+os.makedirs(OUT_DIR, exist_ok=True)
+df = pd.read_csv(os.path.join(ROOT, 'data', 'synthetic_hospital_data.csv'))
 print(f"\n✅ Loaded dataset: {df.shape[0]} rows × {df.shape[1]} columns")
 
 # ─────────────────────────────────────────────────────────────
@@ -300,7 +302,7 @@ print(f"\n{'='*60}")
 print(f"  SAVING OUTPUTS")
 print(f"{'='*60}")
 
-base = SCRIPT_DIR + os.sep
+base = OUT_DIR + os.sep
 
 # Save train and test sets
 X_train.to_csv(base + 'X_train.csv', index=False)
@@ -318,7 +320,7 @@ feature_scores.to_csv(base + 'feature_scores.csv', index=False)
 # Save the scaler fitted on RAW values so the app can transform
 # new (raw) patient inputs exactly the way the training data was.
 import pickle
-with open(base + 'scaler.pkl', 'wb') as f:
+with open(os.path.join(ROOT, 'models', 'scaler.pkl'), 'wb') as f:
     pickle.dump({
         'scaler':     scaler,
         'scale_cols': scale_cols,

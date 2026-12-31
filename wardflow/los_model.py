@@ -9,15 +9,19 @@ reused (e.g. from a notebook or an API).
 """
 import os
 import pickle
+import sys
 from datetime import date
 
 import numpy as np
 import pandas as pd
 
-import _loss  # noqa: F401  (sklearn unpickling compatibility shim)
+from . import _loss
 
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-BUNDLE_PATH = os.path.join(SCRIPT_DIR, 'model_bundle.pkl')
+# The pickled models refer to a top-level module called `_loss`.
+sys.modules.setdefault('_loss', _loss)
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BUNDLE_PATH = os.path.join(ROOT, 'models', 'model_bundle.pkl')
 
 INSURANCE_MAP = {'Uninsured': 0, 'Government': 1, 'Private': 2}
 SES_MAP = {'Low': 0, 'Middle': 1, 'High': 2}
@@ -33,7 +37,7 @@ def load_bundle(path=BUNDLE_PATH):
     if missing:
         raise ValueError(
             f"model_bundle.pkl is missing {sorted(missing)}. "
-            "Re-run `python preprocessing.py && python save_models.py`.")
+            "Re-run `python ml/preprocessing.py && python ml/save_models.py`.")
     return bundle
 
 

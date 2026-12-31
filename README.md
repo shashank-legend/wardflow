@@ -1,8 +1,8 @@
 # WardFlow — Hospital Bed Management with LOS Prediction
 
-A Streamlit dashboard that predicts a new patient's **Length of Stay (LOS)** with
-machine-learning models and uses it to manage hospital beds: live bed map per
-department, discharge forecast, and occupancy analytics.
+WardFlow takes a patient from admission to discharge and predicts their
+**Length of Stay (LOS)** with machine-learning models. All patient data in this
+repository is synthetic.
 
 ## Web app (recommended)
 
@@ -23,11 +23,11 @@ Opens at http://127.0.0.1:8600. It follows one patient journey:
    skips the checklist but needs a note.
 6. **Bed turnaround**: the bed is cleaned, marked clean, and is free again.
 
-Data is stored in `hospital_state.json` (seeded on first run with the patients in
+Data is stored in `instance/hospital_state.json` (not committed) (seeded on first run with the patients in
 hospital on 17 Feb 2023). Delete it to start over. The app has no login, so it
 listens on this computer only; do not put real patient data in it.
 
-Code: `app.py` (web API), `hospital.py` (flow rules), `web/` (interface).
+Code: `app.py` (web API), `wardflow/hospital.py` (flow rules), `web/` (interface).
 
 The earlier Streamlit dashboard below still works and keeps its own data.
 
@@ -42,7 +42,7 @@ The earlier Streamlit dashboard below still works and keeps its own data.
   and the free-bed count is shown while filling the form.
 - **Discharge forecast** for the next 7 days, 14-day occupancy trend,
   department occupancy chart.
-- **Patient management**: ML-admitted patients persist in `patients_db.json`;
+- **Patient management**: ML-admitted patients persist in `instance/patients_db.json`;
   discharge individual patients or export the list to CSV.
 - **Model metrics** (MAE, RMSE, R², MAPE) computed on the held-out test set.
 
@@ -56,11 +56,11 @@ The earlier Streamlit dashboard below still works and keeps its own data.
 | Random Forest | 1.599 | 1.992 | 0.410 | 29.3% |
 | Decision Tree | 1.729 | 2.136 | 0.321 | 30.6% |
 
-## Quick start
+## Running the Streamlit dashboard
 
 ```bash
 pip install -r requirements.txt
-streamlit run bed_management_app.py
+streamlit run dashboard/bed_management_app.py
 ```
 
 Opens at http://localhost:8501. The app can be started from any directory.
@@ -68,8 +68,8 @@ Opens at http://localhost:8501. The app can be started from any directory.
 ## Retraining
 
 ```bash
-python preprocessing.py   # encode, scale, select features, split → X_/y_*.csv, scaler.pkl
-python save_models.py     # train 5 models, evaluate, write model_bundle.pkl
+python ml/preprocessing.py   # encode, scale, select features, split → data/processed/, models/scaler.pkl
+python ml/save_models.py     # train 5 models, evaluate, write models/model_bundle.pkl
 ```
 
 `model_bundle.pkl` is tied to the pinned scikit-learn version in
@@ -87,16 +87,18 @@ end-to-end Streamlit run that admits a patient.
 
 ## Project structure
 
-| File | Purpose |
-|---|---|
-| `bed_management_app.py` | Streamlit dashboard |
-| `los_model.py` | Load model bundle, build features, predict LOS |
-| `preprocessing.py` | Data cleaning, encoding, scaling, feature selection, split |
-| `save_models.py` | Train, evaluate and save models |
-| `_loss.py` | scikit-learn unpickling compatibility shim |
-| `synthetic_hospital_data.csv` | 5,000 synthetic patient records |
-| `hospital_occupancy_timeseries.csv` | Daily occupancy history |
-| `tests/` | pytest suite |
+```
+app.py          web app entry point
+wardflow/       patient-flow rules and LOS prediction
+web/            web interface (HTML, CSS, JavaScript)
+dashboard/      earlier Streamlit dashboard
+ml/             preprocessing and model training
+models/         trained models and scaler
+data/           synthetic records; processed/ holds the training splits
+docs/           project guide and presentation
+tests/          pytest suite
+instance/       local patient data, created at run time, never committed
+```
 
 ## Changelog
 

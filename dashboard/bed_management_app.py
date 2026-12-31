@@ -3,15 +3,9 @@
 WARDFLOW — BED MANAGEMENT SYSTEM
 Streamlit Dashboard
 =============================================================
-HOW TO RUN:
-    pip install streamlit pandas numpy scikit-learn plotly
-    streamlit run bed_management_app.py
-
-Put these files in the SAME folder before running:
-    - bed_management_app.py        (this file)
-    - model_bundle.pkl             (trained ML models)
-    - synthetic_hospital_data.csv  (patient data)
-    - hospital_occupancy_timeseries.csv (daily occupancy)
+HOW TO RUN (from the project folder):
+    pip install -r requirements.txt
+    streamlit run dashboard/bed_management_app.py
 =============================================================
 """
 
@@ -23,14 +17,16 @@ from datetime import datetime, timedelta
 import warnings
 import json
 import os
-from los_model import load_bundle, predict_los as _predict_los, los_category
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from wardflow.los_model import load_bundle, predict_los as _predict_los, los_category
 warnings.filterwarnings('ignore')
 
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-def _path(name):
-    """Resolve data files next to this script, whatever the working dir."""
-    return os.path.join(SCRIPT_DIR, name)
+def _path(*parts):
+    """Resolve project files, whatever the working dir."""
+    return os.path.join(ROOT, *parts)
 
 # ── PAGE CONFIG ───────────────────────────────────────────────
 st.set_page_config(
@@ -77,18 +73,18 @@ st.markdown("""
 # ── LOAD DATA & MODELS ────────────────────────────────────────
 @st.cache_resource
 def load_models():
-    return load_bundle(_path('model_bundle.pkl'))
+    return load_bundle(_path('models', 'model_bundle.pkl'))
 
 @st.cache_data
 def load_data():
-    df = pd.read_csv(_path('synthetic_hospital_data.csv'))
+    df = pd.read_csv(_path('data', 'synthetic_hospital_data.csv'))
     df['admission_date'] = pd.to_datetime(df['admission_date'])
     df['discharge_date'] = pd.to_datetime(df['discharge_date'])
     return df
 
 @st.cache_data
 def load_occ():
-    return pd.read_csv(_path('hospital_occupancy_timeseries.csv'))
+    return pd.read_csv(_path('data', 'hospital_occupancy_timeseries.csv'))
 
 bundle  = load_models()
 df      = load_data()
@@ -139,7 +135,7 @@ MODEL_METRICS = bundle.get('metrics') or _FALLBACK_METRICS
 # Patients are saved to patients_db.json in the same folder as
 # this script so data survives app restarts.
 
-PATIENTS_DB = os.path.join(SCRIPT_DIR, 'patients_db.json')
+PATIENTS_DB = _path('instance', 'patients_db.json')
 
 def _save_patients(patients: list):
     """Serialise patient list → JSON (converts Timestamps to strings)."""
@@ -152,6 +148,7 @@ def _save_patients(patients: list):
             else:
                 row[k] = v
         serialisable.append(row)
+    os.makedirs(os.path.dirname(PATIENTS_DB), exist_ok=True)
     with open(PATIENTS_DB, 'w') as f:
         json.dump(serialisable, f, indent=2)
 

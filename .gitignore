@@ -1,3 +1,4 @@
+# system and Python clutter
 .DS_Store
 __pycache__/
 *.pyc
@@ -5,6 +6,12 @@ __pycache__/
 venv/
 .venv/
 *.bak
-bed_management/
+*.tmp
+
+# never publish: patient records, secrets, private reference material
+instance/
+patients_db.json
 hospital_state.json
-hospital_state.json.tmp
+.env
+.env.*
+bed_management/

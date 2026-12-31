@@ -10,8 +10,9 @@ from sklearn.tree            import DecisionTreeRegressor
 from sklearn.ensemble        import RandomForestRegressor, GradientBoostingRegressor
 from sklearn.metrics         import mean_absolute_error, mean_squared_error, r2_score
 
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-base       = SCRIPT_DIR + os.sep
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+base       = os.path.join(ROOT, 'data', 'processed') + os.sep
+MODEL_DIR  = os.path.join(ROOT, 'models')
 
 print("=" * 50)
 print("  SAVE MODELS")
@@ -28,9 +29,9 @@ print(f"\n✅ Data loaded: {X_train.shape[0]} train, {X_test.shape[0]} test samp
 # ── Load the scaler fitted on RAW data in preprocessing.py ──
 # X_train is already scaled, so fitting a new scaler here would be wrong:
 # the app needs to transform raw form inputs the same way training data was.
-scaler_path = base + 'scaler.pkl'
+scaler_path = os.path.join(MODEL_DIR, 'scaler.pkl')
 if not os.path.exists(scaler_path):
-    raise SystemExit("scaler.pkl not found — run `python preprocessing.py` first.")
+    raise SystemExit("scaler.pkl not found — run `python ml/preprocessing.py` first.")
 with open(scaler_path, 'rb') as f:
     sc = pickle.load(f)
 scaler, scale_cols = sc['scaler'], sc['scale_cols']
@@ -77,7 +78,7 @@ bundle = {
     'feature_stds':    X_train.std().to_dict(),
 }
 
-out = base + 'model_bundle.pkl'
+out = os.path.join(MODEL_DIR, 'model_bundle.pkl')
 with open(out, 'wb') as f:
     pickle.dump(bundle, f)
 
@@ -85,4 +86,4 @@ print(f"\n✅ Saved → model_bundle.pkl")
 print(f"   Features  : {len(bundle['feature_cols'])}")
 print(f"   Cont. cols: {len(continuous_cols)}")
 print(f"   Models    : {list(trained.keys())}")
-print("\n✅ Now run:  python -m streamlit run bed_management_app.py")
+print("\n✅ Now run:  python -m streamlit run dashboard/bed_management_app.py")

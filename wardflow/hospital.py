@@ -17,11 +17,11 @@ from datetime import datetime, timedelta
 
 import pandas as pd
 
-from los_model import load_bundle, los_category, predict_los
+from .los_model import load_bundle, los_category, predict_los
 
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-STATE_PATH = os.path.join(SCRIPT_DIR, 'hospital_state.json')
-RECORDS_PATH = os.path.join(SCRIPT_DIR, 'synthetic_hospital_data.csv')
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STATE_PATH = os.path.join(ROOT, 'instance', 'hospital_state.json')
+RECORDS_PATH = os.path.join(ROOT, 'data', 'synthetic_hospital_data.csv')
 
 # The synthetic records cover Jan 2022 - Jan 2024, so the hospital's "today"
 # is pinned to a busy day inside that range.
@@ -185,6 +185,7 @@ class Hospital:
         return state
 
     def _write(self, state):
+        os.makedirs(os.path.dirname(self.state_path), exist_ok=True)
         tmp = self.state_path + '.tmp'
         with open(tmp, 'w') as f:
             json.dump(state, f, indent=1)

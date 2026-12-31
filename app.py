@@ -1,5 +1,5 @@
 """
-WardFlow web app: serves the UI in web/ and a small JSON API over hospital.py.
+WardFlow web app: serves the UI in web/ and a small JSON API over wardflow/hospital.py.
 
     python app.py            then open http://127.0.0.1:8600
 """
@@ -7,7 +7,7 @@ import os
 
 from flask import Flask, jsonify, request, send_from_directory
 
-from hospital import Hospital, RuleError
+from wardflow.hospital import Hospital, RuleError
 
 WEB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web')
 

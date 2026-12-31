@@ -6,8 +6,8 @@ import shutil
 import pytest
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
-APP = os.path.join(ROOT, 'bed_management_app.py')
-DB = os.path.join(ROOT, 'patients_db.json')
+APP = os.path.join(ROOT, 'dashboard', 'bed_management_app.py')
+DB = os.path.join(ROOT, 'instance', 'patients_db.json')
 
 st_testing = pytest.importorskip('streamlit.testing.v1')
 
